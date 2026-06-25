@@ -11,12 +11,48 @@ def validate_question_payload(payload):
         (None, error_dict) when invalid
     """
 
-    # TODO: Reject non-dictionary payloads.
-    # TODO: Require a "question" field.
-    # TODO: Require the question to be a string.
-    # TODO: Strip whitespace.
-    # TODO: Reject blank questions.
-    # TODO: Reject questions shorter than MIN_QUESTION_LENGTH.
-    # TODO: Reject questions longer than MAX_QUESTION_LENGTH.
-    # TODO: Return (question, None) when valid.
-    raise NotImplementedError("Complete request validation.")
+    if not isinstance(payload, dict):
+        return None, {
+            "error": "invalid_request",
+            "message": "Request body must be a JSON object.",
+        }
+
+    if "question" not in payload:
+        return None, {
+            "error": "missing_question",
+            "message": "Request body must include a 'question' field.",
+        }
+
+    question = payload["question"]
+
+    if not isinstance(question, str):
+        return None, {
+            "error": "invalid_question",
+            "message": "The 'question' field must be a string.",
+        }
+
+    question = question.strip()
+
+    if not question:
+        return None, {
+            "error": "empty_question",
+            "message": "The 'question' field must not be blank.",
+        }
+
+    if len(question) < MIN_QUESTION_LENGTH:
+        return None, {
+            "error": "short_question",
+            "message": (
+                f"The 'question' field must be at least {MIN_QUESTION_LENGTH} characters."
+            ),
+        }
+
+    if len(question) > MAX_QUESTION_LENGTH:
+        return None, {
+            "error": "long_question",
+            "message": (
+                f"The 'question' field must be at most {MAX_QUESTION_LENGTH} characters."
+            ),
+        }
+
+    return question, None
